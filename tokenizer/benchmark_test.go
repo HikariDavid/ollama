@@ -90,6 +90,7 @@ func BenchmarkTokenizerLlama32(b *testing.B) {
 		{"code", strings.Repeat("func sum(a, b int) int {\n\treturn a + b // 1234567\n}\n", 160)},
 		{"unicode", strings.Repeat("Hello 世界!  नमस्ते, café 👋🏽\r\n", 40)},
 		{"single_piece", strings.Repeat("abc", 2048)},
+		{"log_separators", strings.Repeat(strings.Repeat("-", 80)+"\nStep completed in 1.2s\n", 256)},
 		{"whitespace", strings.Repeat(" ", 256<<10)},
 		{"digits", strings.Repeat("1", 256<<10)},
 	} {

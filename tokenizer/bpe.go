@@ -243,6 +243,15 @@ func (v *Vocabulary) mergeOccurrences(s []int32, pair [2]int32, best bpeMerge) [
 				break
 			}
 		}
+		// In a run AB AB AB ..., the last iteration just checked both
+		// neighbors of the merged pair: (AB, AB) and (AB, A). Reuse
+		// that decision while the next pair has the same neighbors.
+		if id == best.id && len(out) > 0 && out[len(out)-1] == id {
+			for len(s) >= 3 && s[0] == pair[0] && s[1] == pair[1] && s[2] == pair[0] {
+				out = append(out, id)
+				s = s[2:]
+			}
+		}
 		out = append(out, id)
 	}
 	return out

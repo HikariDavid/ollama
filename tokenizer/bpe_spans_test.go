@@ -66,6 +66,20 @@ func TestBPEMergeSpans(t *testing.T) {
 	}
 }
 
+func TestRepeatedPairBoundary(t *testing.T) {
+	// At the end of the run, ab+c must fire before the next a+b can
+	// create the higher-priority c+ab.
+	tok := loadTestTokenizer(t, []byte(`{
+		"model":{"type":"BPE","vocab":{"a":0,"b":1,"c":2,"ab":3,"abc":4,"cab":5},
+		"merges":["c ab","ab c","a b"]}
+	}`))
+	input := strings.Repeat("ab", 40) + "cab"
+	want := append(slices.Repeat([]int32{3}, 39), 4, 3)
+	if got := tok.Encode(input, false); !slices.Equal(got, want) {
+		t.Fatalf("Encode = %v, want %v", got, want)
+	}
+}
+
 // Compare the optimized merge paths to one leftmost minimum-rank merge at a time.
 // Some rules take priority over the rule that creates their input, as in
 // the whitespace runs in Gemma's vocabulary.
