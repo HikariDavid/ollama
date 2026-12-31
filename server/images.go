@@ -1832,6 +1832,8 @@ func makeRequest(ctx context.Context, method string, requestURL *url.URL, header
 	}
 	if testMakeRequestDialContext != nil {
 		tr := http.DefaultTransport.(*http.Transport).Clone()
+		// Let the test dialer see the destination host even when HTTP_PROXY is set.
+		tr.Proxy = nil
 		tr.DialContext = testMakeRequestDialContext
 		c.Transport = tr
 	}
